@@ -37,7 +37,7 @@ python -m py_compile scripts/render_webmasters_film.py
 pytest -q tests/test_webmasters_renderer.py
 ```
 
-The focused tests cover 4:5 geometry, easing, alpha-compositing clipping, required background files and ignoring the stray `test` marker.
+The focused tests cover 4:5 geometry, easing, alpha-compositing clipping, required background files, ignoring the stray `test` marker, flyer RGBA surface geometry and lens-warp output integrity.
 
 ## Asset inventory discrepancy
 
