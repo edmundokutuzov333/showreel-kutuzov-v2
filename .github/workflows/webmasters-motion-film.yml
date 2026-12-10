@@ -22,15 +22,13 @@ jobs:
       - name: Checkout exact source branch
         uses: actions/checkout@v4
 
-      - name: Install Python and system renderer
+      - name: Install Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       - name: Install Python dependencies
         run: |
@@ -42,14 +40,15 @@ jobs:
           python -m py_compile scripts/render_webmasters_film.py
           pytest -q tests/test_webmasters_renderer.py
 
-      - name: Render film and manifest from repository assets
+      - name: Render and probe final film
         run: |
           python scripts/render_webmasters_film.py \
             --assets frontend/public/webmasters \
             --out output/webmasters-motion-20s-4x5.mp4 \
             --manifest output/webmasters-motion-20s-4x5.json
+          ffprobe -v error -show_entries format=duration,size:stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate -of json output/webmasters-motion-20s-4x5.mp4
 
-      - name: Upload final MP4 and render manifest
+      - name: Upload final MP4 and manifest
         uses: actions/upload-artifact@v4
         with:
           name: webmasters-motion-film-20s-4x5
