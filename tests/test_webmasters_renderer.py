@@ -1,7 +1,8 @@
 from pathlib import Path
+import wave
 import numpy as np
 import pytest
-from scripts.render_webmasters_film import HEIGHT, WIDTH, alpha_composite, discover_assets, ease_in_out, flyer_layer, lens_warp, smoothstep
+from scripts.render_webmasters_film import HEIGHT, WIDTH, alpha_composite, discover_assets, ease_in_out, flyer_layer, lens_warp, smoothstep, synthesize_score
 
 def test_canvas_is_four_by_five():
     assert (WIDTH, HEIGHT) == (1080, 1350)
@@ -55,3 +56,12 @@ def test_lens_warp_keeps_dimensions_and_changes_edges():
     assert warped.shape == image.shape
     assert warped.dtype == np.uint8
     assert np.any(warped != image)
+
+def test_synthesized_score_is_exactly_twenty_seconds(tmp_path: Path):
+    output = tmp_path / "score.wav"
+    synthesize_score(output)
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getnchannels() == 1
+        assert audio.getframerate() == 48000
+        assert audio.getnframes() == 20 * 48000
+        assert audio.getsampwidth() == 2
