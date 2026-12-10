@@ -1,10 +1,7 @@
 from pathlib import Path
 import numpy as np
 import pytest
-from scripts.render_webmasters_film import (
-    HEIGHT, WIDTH, alpha_composite, discover_assets, ease_in_out,
-    flyer_layer, lens_warp, smoothstep,
-)
+from scripts.render_webmasters_film import HEIGHT, WIDTH, alpha_composite, discover_assets, ease_in_out, flyer_layer, lens_warp, smoothstep
 
 def test_canvas_is_four_by_five():
     assert (WIDTH, HEIGHT) == (1080, 1350)
