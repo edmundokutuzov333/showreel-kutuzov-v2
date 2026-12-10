@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/webmasters-motion-film-2026
+      - workflow/render-webmasters-motion
     paths:
       - "frontend/public/webmasters/**"
       - "scripts/render_webmasters_film.py"
@@ -21,6 +22,8 @@ jobs:
     steps:
       - name: Checkout exact source branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Install Python
         uses: actions/setup-python@v5
@@ -40,7 +43,7 @@ jobs:
           python -m py_compile scripts/render_webmasters_film.py
           pytest -q tests/test_webmasters_renderer.py
 
-      - name: Render and probe final film
+      - name: Render and validate final film
         run: |
           python scripts/render_webmasters_film.py \
             --assets frontend/public/webmasters \
