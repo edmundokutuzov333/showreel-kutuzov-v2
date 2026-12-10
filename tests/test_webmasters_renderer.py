@@ -1,7 +1,10 @@
 from pathlib import Path
 import numpy as np
 import pytest
-from scripts.render_webmasters_film import HEIGHT, WIDTH, alpha_composite, discover_assets, ease_in_out, smoothstep
+from scripts.render_webmasters_film import (
+    HEIGHT, WIDTH, alpha_composite, discover_assets, ease_in_out,
+    flyer_layer, lens_warp, smoothstep,
+)
 
 def test_canvas_is_four_by_five():
     assert (WIDTH, HEIGHT) == (1080, 1350)
@@ -39,3 +42,19 @@ def test_discovery_ignores_non_image_test_marker(tmp_path: Path):
 def test_missing_background_is_fatal(tmp_path: Path):
     with pytest.raises(FileNotFoundError, match="Required background"):
         discover_assets(tmp_path)
+
+def test_flyer_layer_preserves_alpha_and_surface_geometry():
+    image = np.full((400, 320, 3), 127, np.uint8)
+    card, alpha = flyer_layer(image, 1.0, 0.0, 0.0)
+    assert card.shape[:2] == alpha.shape
+    assert card.shape[2] == 3
+    assert alpha.max() > 0.99
+    assert alpha.min() == 0.0
+
+def test_lens_warp_keeps_dimensions_and_changes_edges():
+    image = np.zeros((HEIGHT, WIDTH, 3), np.uint8)
+    image[:, :, 0] = np.tile(np.arange(WIDTH, dtype=np.uint8), (HEIGHT, 1))
+    warped = lens_warp(image, 0.8, 0.8)
+    assert warped.shape == image.shape
+    assert warped.dtype == np.uint8
+    assert np.any(warped != image)
